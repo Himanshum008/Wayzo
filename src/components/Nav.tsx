@@ -1,15 +1,18 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import {motion} from "motion/react"
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import AuthModel from './AuthModel'
 
 const Nav_Items = ["Home","Bookings","About Us","Contact"]
 
 function Nav() {
     const pathName = usePathname()
+    const [authOpen, setAuthOpen] = useState(false)
   return (
+    <>
     <motion.div
     initial={{y:-60, opacity:0}}
     animate={{y:0, opacity:1}}
@@ -28,16 +31,20 @@ function Nav() {
                 }
                 const href=`/${i.toLowerCase()}`
                 const active=href==pathName
-                return <Link href={href} key={index} className={`text-md pl-2 font-medium transition
+                return <Link href={href} key={index} className={`text-sm pl-2 font-medium transition
                     ${active ? "text-white" : "text-gray-400 hover:text-white"}`}>{i}</Link>
             })}
             </div>
-            <button className='px-4 py-1.5 rounded-full bg-white text-black text-sm'>
+            <button className='px-4 py-1.5 rounded-full bg-white text-black text-sm' 
+            onClick={()=>setAuthOpen(true)}>
             Login
             </button>
         </div>
         
     </motion.div>
+
+    <AuthModel open={authOpen} onClose={()=>setAuthOpen(false)}/>
+    </>
   )
 }
 
