@@ -20,10 +20,10 @@ function AuthModel({open, onClose}:propType) {
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
-  
+  const [otp, setOtp] = useState(["","","","","",""])
 
-  const {data} = useSession()
-  console.log(data)
+  const session = useSession()
+  console.log(session)
 
   const handleSignUp=async ()=> {
     setLoading(true)
@@ -31,7 +31,9 @@ function AuthModel({open, onClose}:propType) {
       const {data} = await axios.post("/api/auth/register", {
         name, email, password
       })
+      setError("")
       console.log(data);
+      setStep("otp")
       setLoading(false)
       
     } catch (error:any) {
@@ -40,17 +42,51 @@ function AuthModel({open, onClose}:propType) {
     }
   }
 
+  const handleVerifyEmail=async ()=> {
+    setLoading(true)
+    try {
+      const {data} = await axios.post("/api/auth/verify-email", {
+        email, otp:otp.join("")
+      })
+      console.log(data)
+      setOtp(["","","","","",""])
+      setError("")
+      setStep("login")
+      setLoading(false)
+      
+    } catch (error:any) {
+      setLoading(false)
+      setError(error.response.data.message ?? "Something went wrong")
+    }
+  }
+
   const handleLogin =async ()=> {
     setLoading(true)
-    const response = await signIn("credentials",{
+    const res = await signIn("credentials",{
       email, password, redirect:false
     })
     setLoading(false)
-    console.log(response);
+    console.log(res);
+    setPassword("")
+    setEmail("")
   }
 
   const handleGoogleLogin = async () => {
     await signIn("google")
+  }
+
+  const handleChangeOtp = (index:number, value:string)=>{
+    if(!/^[0-9]?$/.test(value)) return 
+    const updated=[...otp]
+    updated[index]=value
+    setOtp(updated)
+
+    if(value && index<otp.length-1) {
+      document.getElementById(`otp-${index+1}`)?.focus()
+    }
+    if(!value && index>0) {
+      document.getElementById(`otp-${index-1}`)?.focus()
+    }
   }
 
   return (
@@ -153,11 +189,42 @@ function AuthModel({open, onClose}:propType) {
 
                       <button className='w-full h-11 rounded-xl bg-black text-white font-semibold hover:bg-gray-900 transition
                       flex justify-center items-center' disabled={loading}
-                      onClick={handleSignUp}>{!loading ? "Create Account" : <CircleDashed size={18} color='white' className='animate-spin'/>}
+                      onClick={handleSignUp}>{!loading ? "Send OTP" : <CircleDashed size={18} color='white' className='animate-spin'/>}
                       </button>
                     </div>
                     <p className='mt-6 text-center text-sm text-gray-500'>Already have an account? <div onClick={()=>setStep("login")}
                     className='text-black font-medium hover:underline'>Login</div></p>
+                  </motion.div>
+                )}
+
+                {step =="otp" && (
+                  <motion.div
+                  key="otp"
+                  initial={{opacity:0, x:20}}
+                  animate={{opacity:1, x:0}}
+                  exit={{opacity:0, x:-20}}
+                  >
+                    <h2 className='text-xl font-semibold'>Verify Email</h2>
+
+                    <div className='mt-6 flex justify-center gap-2'>
+                      {otp.map((digit, i)=>(
+                        <input 
+                        key={i} 
+                        id={`otp-${i}`}
+                        value={digit}
+                        maxLength={1}
+                        className='w-10 h-12 sm:w-12 text-center text-lg font-semibold rounded-xl bg-white border 
+                        border-black/20 outline-none'
+                        onChange={(e)=>handleChangeOtp(i, e.target.value)}
+                      />
+                      ))}
+                    </div>
+
+                    {error && <p className='text-red-500'>*{error}</p>}
+
+                    <button onClick={handleVerifyEmail} className='mt-6 w-full h-11 rounded-xl bg-black text-white font-semibold
+                      hover:bg-gray-900 transition flex justify-center items-center' disabled={loading}>{!loading ? "Verify & Create Account" : 
+                      <CircleDashed size={18} color='white' className='animate-spin'/>}</button>
                   </motion.div>
                 )}
                 </div>

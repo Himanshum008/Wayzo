@@ -3,18 +3,23 @@ import User from "@/models/user.model";
 import { hash } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt"
+import { sendMail } from "@/lib/sendMail";
 
 export async function POST(req:NextRequest) {
     try {
         const {name,email,password} = await req.json()
         await connectDb()
         let user = await User.findOne({email})
-        if(user) {
+        if(user && user.isEmailVerified) {
             return NextResponse.json(
                 {message:"Email already exist!"},
                 {status:400}
             )
         }
+
+        const otp = Math.floor(100000+Math.random()*90000).toString()
+        const otpExpiresAt = new Date(Date.now()+10*60*1000)
+
         if(password.length<6) {
             return NextResponse.json(
                 {message:"password must be at least 6 characters"},
@@ -22,11 +27,29 @@ export async function POST(req:NextRequest) {
             )
         }
         const hashedPassword = await bcrypt.hash(password,10);
-        user = await User.create({
+        if(user && !user.isEmailVerified) {
+            user.name = name,
+            user.password = password,
+            user.email = email,
+            user.otp = otp,
+            user.otpExpiresAt = otpExpiresAt
+
+            await user.save()
+        }else {
+            user = await User.create({
             name,
             email,
-            password:hashedPassword
+            password:hashedPassword,
+            otp,
+            otpExpiresAt
         })
+        }
+
+        await sendMail(
+            email,"Your OTP for Email verification",
+            `<h2>Your Email Verification OTP is <strong>${otp}</strong></h2>`
+        )
+
         return NextResponse.json(
             user,
             {status:201}
