@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import AuthModel from "./AuthModel";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
@@ -23,6 +23,8 @@ function Nav() {
   const { userData } = useSelector((state: RootState) => state.user);
 
   const dispatch = useDispatch<AppDispatch>();
+
+  const router = useRouter()
 
   const handleLogout = async () => {
     await signOut({ redirect: false });
@@ -64,10 +66,8 @@ function Nav() {
           <div className="flex items-center gap-3 relative">
             <div className="hidden md:block relative">
               {!userData ? (
-                <button
-                  className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
-                  onClick={() => setAuthOpen(true)}
-                >
+                <button className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
+                  onClick={() => setAuthOpen(true)}>
                   Login
                 </button>
               ) : (
@@ -95,24 +95,16 @@ function Nav() {
                             {userData.role}
                           </p>
                           {userData.role != "partner" && (
-                            <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl">
+                            <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl" 
+                            onClick={()=>router.push("/partner/onboarding/vehicle")}>
                               <div className="flex -space-x-2">
-                                <div
-                                  className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                                >
+                                <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                                   <Bike size={16} />
                                 </div>
-                                <div
-                                  className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                                >
+                                <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                                   <Car size={16} />
                                 </div>
-                                <div
-                                  className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                                >
+                                <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                                   <Truck size={16} />
                                 </div>
                               </div>
@@ -120,8 +112,7 @@ function Nav() {
                               <ChevronRight size={16} className="ml-auto" />
                             </div>
                           )}
-                          <button
-                            className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl mt-2"
+                          <button className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl mt-2"
                             onClick={handleLogout}
                           >
                             <LogOut size={16} />
@@ -231,24 +222,16 @@ function Nav() {
                   {userData.role}
                 </p>
                 {userData.role != "partner" && (
-                  <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl">
+                  <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl"
+                  onClick={()=>router.push("/partner/onboarding/vehicle")}>
                     <div className="flex -space-x-2">
-                      <div
-                        className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                      >
+                      <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                         <Bike size={16} />
                       </div>
-                      <div
-                        className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                      >
+                      <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                         <Car size={16} />
                       </div>
-                      <div
-                        className="w-6 h-6 rounded-full bg-black text-white flex items-center 
-                                                        justify-center"
-                      >
+                      <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                         <Truck size={16} />
                       </div>
                     </div>
