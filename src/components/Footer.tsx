@@ -1,8 +1,15 @@
 'use client'
+import { useEffect, useState } from "react"
 import {motion} from "motion/react"
 import { FaFacebook, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa"
 
 function Footer() {
+  const [year, setYear] = useState<number | null>(null)
+
+  useEffect(() => {
+    setYear(new Date().getFullYear())
+  }, [])
+
   const socialLinks = [
     { label: "Facebook", Icon: FaFacebook, href: "https://www.facebook.com" },
     { label: "Instagram", Icon: FaInstagram, href: "https://www.instagram.com" },
@@ -44,7 +51,7 @@ function Footer() {
 
         <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-4">
-          <p>©️ {new Date().getFullYear()} WAYZO. All rights reserved.</p>
+          <p>© {year ?? ""} WAYZO. All rights reserved.</p>
         </div>
         </div>
 

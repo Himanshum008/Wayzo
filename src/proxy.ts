@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server"
 import { auth } from "./auth"
 
 const PUBLIC_ROUTES=["/"]
-const PUBLIC_APIS = ["/api/auth"]
 
 export async function proxy(req:NextRequest) {
     
@@ -10,7 +9,7 @@ export async function proxy(req:NextRequest) {
     if(
         pathname.startsWith("/_next") || 
         pathname.startsWith("/favicon.ico") || 
-        pathname.startsWith(".")
+        /\.(png|jpg|jpeg|gif|svg|webp|ico)$/i.test(pathname)
     ) {
         return NextResponse.next()
     }
@@ -18,12 +17,12 @@ export async function proxy(req:NextRequest) {
     if(PUBLIC_ROUTES.includes(pathname)) {
         return NextResponse.next()
     }
-    if(PUBLIC_APIS.includes(pathname)) {
+    if(pathname.startsWith("/api/auth")) {
         return NextResponse.next()
     }
 
     const session = await auth()
-    if(!session) {
+    if(!session || !session.user) {
         return NextResponse.redirect(new URL("/", req.url))
     }
 

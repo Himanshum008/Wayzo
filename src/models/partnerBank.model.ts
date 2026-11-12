@@ -7,7 +7,7 @@ interface IPartnerBank {
     accountNumber: string,
     ifsc:string,
     upi?:string,
-    status:"not_added" | "added" | "verified",
+    status:"not_added" | "in_process" | "verified",
     createdAt:Date,
     updatedAt:Date
 }
@@ -32,10 +32,10 @@ const PartnerBankSchema = new mongoose.Schema<IPartnerBank>({
     },
     status: {
         type:String,
-        enum: ["not_added", "in process", "verified"],
+        enum: ["not_added", "in_process", "verified"],
         default:"not_added"
     }
 },{timestamps:true})
 
-const PartnerBank = mongoose.models.Vehicle || mongoose.model("PartnerBank", PartnerBankSchema)
+const PartnerBank = mongoose.models.PartnerBank || mongoose.model("PartnerBank", PartnerBankSchema)
 export default PartnerBank

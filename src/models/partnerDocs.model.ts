@@ -37,5 +37,5 @@ const PartnerDocsSchema = new mongoose.Schema<IPartnerDocs>({
     }
 },{timestamps:true})
 
-const PartnerDocs = mongoose.models.Vehicle || mongoose.model("PartnerDocs", PartnerDocsSchema)
+const PartnerDocs = mongoose.models.PartnerDocs || mongoose.model("PartnerDocs", PartnerDocsSchema)
 export default PartnerDocs
