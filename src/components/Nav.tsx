@@ -7,7 +7,6 @@ import { usePathname, useRouter } from "next/navigation";
 import AuthModel from "./AuthModel";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
-import { div } from "motion/react-client";
 import { Bike, Car, ChevronRight, LogOut, Menu, Truck, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { setUserData } from "@/redux/userSlice";

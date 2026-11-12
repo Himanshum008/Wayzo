@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BadgeCheck, CheckCircle, CircleDashed, CreditCard, Landmark, Phone } from "lucide-react";
@@ -48,6 +48,23 @@ function page() {
       setLoading(false)
     }
   }
+
+  useEffect(()=>{
+    const handleGetBank = async ()=> {
+    setErr("")
+    try {
+      const {data} = await axios.get("/api/partner/onboarding/bank")
+      setAccountHolder(data.partnerBank.accountHolder)
+      setAccountNumber(data.partnerBank.accountNumber)
+      setIfsc(data.partnerBank.ifsc)
+      setMobileNumber(data.mobileNumber)
+      setUpi(data?.partnerBank?.upi)
+    } catch (error:any) {
+      console.log(error)
+    }
+  }
+  handleGetBank()
+  },[])
 
   return (
     <div className="min-h-screen bg-white flex items-center justify-center px-4">

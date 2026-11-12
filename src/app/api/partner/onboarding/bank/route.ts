@@ -47,7 +47,7 @@ export async function POST(req:NextRequest) {
 
         await user.save()
         return Response.json(
-            partnerBank,
+            {partnerBank},
             {status:201}
         )
     } catch (error) {
@@ -77,7 +77,10 @@ export async function GET(req:NextRequest) {
         }
 
         const partnerBank = await PartnerBank.findOne({owner:user._id})
-        return Response.json(partnerBank, {status:200})
+        return Response.json(
+            {partnerBank, mobileNumber: user.mobileNumber}, 
+            {status:200}
+        )
     } catch (error) {
         return Response.json(
             {message:`partner bank error ${error}`},
