@@ -49,6 +49,17 @@ export async function POST(req:Request) {
 
             await vehicle.save()
 
+            if (user.partnerOnboardingSteps<2) {
+            user.partnerOnboardingSteps = 2 
+            user.partnerStatus="pending"
+            await user.save()
+            }
+            else {
+                user.partnerOnboardingSteps = 3
+                user.partnerStatus="pending"
+                await user.save()
+            }
+
             return Response.json(
                 vehicle,
                 {status:200}
@@ -74,6 +85,7 @@ export async function POST(req:Request) {
             user.partnerOnboardingSteps = 1 
         }
         user.role = "partner"
+        user.partnerStatus="pending"
         await user.save()
 
         return Response.json(

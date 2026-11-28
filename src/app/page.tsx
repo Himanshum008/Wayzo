@@ -6,11 +6,13 @@ import PartnerDashboard from "@/components/PartnerDashboard";
 import PublicHome from "@/components/PublicHome";
 import connectDb from "@/lib/db";
 import User from "@/models/user.model";
+import { connection } from "next/server";
 
 
 export const instant = false;
 
 export default async function Home() {
+  await connection();
   const session = await auth()
   await connectDb()
   const user = await User.findOne({email:session?.user?.email})

@@ -76,7 +76,13 @@ export async function POST(req:NextRequest) {
 
         if(user.partnerOnboardingSteps < 2){
             user.partnerOnboardingSteps = 2
+            user.partnerStatus="pending"
         }
+        else {
+            user.partnerOnboardingSteps = 3
+            user.partnerStatus="pending"
+        }
+        user.partnerStatus="pending"
 
         await user.save()
 

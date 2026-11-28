@@ -10,7 +10,8 @@ export interface IUser extends Document{
     otpExpiresAt?:Date;
     partnerOnboardingSteps:number,
     mobileNumber?:string,
-    partnerStatus?:"pending" | "approved" | "rejected"
+    partnerStatus?:"pending" | "approved" | "rejected",
+    rejectionReason?:string,
     createdAt:Date;
     updatedAt:Date;
 }
@@ -36,6 +37,9 @@ const userSchema = new mongoose.Schema<IUser>({
     isEmailVerified: {
         type:Boolean,
         default:false
+    },
+    rejectionReason: {
+        type:String
     },
     otp: {
         type:String
