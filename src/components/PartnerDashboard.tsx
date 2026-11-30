@@ -10,6 +10,8 @@ import RejectionCard from './RejectionCard'
 import StatusCard from './StatusCard'
 import ActionCard from './ActionCard'
 import axios from 'axios'
+import PricingModel from './PricingModel'
+import { IVehicle } from '@/models/vehicle.model'
 
 
 type Step = {
@@ -35,6 +37,8 @@ function PartnerDashboard() {
     const router = useRouter()
     const [activeStep, setActiveStep] = useState(0)
     const [requestLoading, setRequestLoading] = useState(false)
+    const [showPricing, setShowingPricing] = useState(false)
+    const [vehicleData, setVehicleData] = useState<IVehicle | null>(null)
 
     const {userData} = useSelector((state:RootState)=>state.user)
 
@@ -46,7 +50,25 @@ function PartnerDashboard() {
 
     const progressPercentage = ((activeStep-1)/(TOTAL_STEPS-1))*100
 
+    const handleGetPricing = async()=>{
+        try {
+            const {data} = await axios.get("/api/partner/onboarding/pricing")
+            console.log(data)
+            setVehicleData(data)
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    useEffect(()=>{
+        handleGetPricing()
+    },[])
+    
     const goToStep = (step:Step)=> {
+        if(step.id==6&& userData?.partnerStatus==="approved" && userData.videoKycStatus==="approved") {
+            setShowingPricing(true)
+            return;
+        }
         if(step.route && step.id<=activeStep) {
             router.push(step.route)
         }
@@ -163,7 +185,23 @@ function PartnerDashboard() {
             )
             }
 
+            {
+                activeStep==7 && vehicleData?.status=="pending" && (
+                    <StatusCard
+                    icon={<Clock size={20}/>}
+                    title="Pricing Under Review"
+                    desc="Admin is reviewing your pricing."
+                    />
+                )
+            }
+
         </div>
+
+        <PricingModel
+        open={showPricing}
+        onClose={()=>setShowingPricing(false)}
+        data={vehicleData}
+        />
     </div>
   )
 }
