@@ -33,7 +33,7 @@ export async function POST(req:Request) {
 
         if(!VEHICLE_REGEX.test(number)) {
             return Response.json(
-                {message: "InvalidVehicle Number Format"},
+                {message: "Invalid Vehicle Number Format"},
                 {status:400}
             )
         }
@@ -124,9 +124,7 @@ export async function GET(req:NextResponse) {
                 {status:200}
             )
         }
-        else{
-            return null
-        }
+        return Response.json(null, {status:200})
     } catch (error) {
         return Response.json(
             {message:`Get vehicle error ${error}`},

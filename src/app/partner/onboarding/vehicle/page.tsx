@@ -33,6 +33,7 @@ function page() {
             })
             setLoading(false)
             console.log(data)
+            router.push("/partner/onboarding/documents")
         } catch (error:any) {
             setError(error?.response?.data?.message || "Something went wrong")
             setLoading(false)
@@ -45,9 +46,11 @@ function page() {
         setError("")
         try {
             const {data} = await axios.get("/api/partner/onboarding/vehicle")
-            setVehicleType(data.type)
-            setVehicleNumber(data.number)
-            setVehicleModel(data.vehicleModel)
+            if(data) {
+                setVehicleType(data.type)
+                setVehicleNumber(data.number)
+                setVehicleModel(data.vehicleModel)
+            }
 
         } catch (error:any) {
             console.log(error)

@@ -7,7 +7,7 @@ import type { IUser } from '@/models/user.model'
 import type { IVehicle } from '@/models/vehicle.model'
 import {AnimatePresence, motion} from "motion/react"
 import axios from 'axios'
-import { ArrowLeft, Car, CheckCircle, Clock, FileText, Landmark, ShieldCheck, XCircle } from 'lucide-react'
+import { ArrowLeft, Car, CheckCircle, CircleDashed, Clock, FileText, Landmark, ShieldCheck, XCircle } from 'lucide-react'
 import { useParams, useRouter } from 'next/navigation'
 import React, { Suspense, useEffect, useState } from 'react'
 
@@ -59,22 +59,30 @@ function PartnerReviewContent() {
     }
 
     const handleApprove = async () => {
+        setLoading(true)
         try {
             const {data} = await axios.get(`/api/admin/reviews/partner/${id}/approve`)
             console.log(data)
+            setLoading(false)
+            router.push("/")
         } catch (error) {
             console.log(error)
+            setLoading(false)
         }
     }
 
     const handleReject = async () => {
+        setLoading(true)
         try {
             const {data} = await axios.post(`/api/admin/reviews/partner/${id}/reject`,{
                 rejectionReason,
             })
             console.log(data)
+            setLoading(false)
+            router.push("/")
         } catch (error) {
             console.log(error)
+            setLoading(false)
         }
     }
 
@@ -205,8 +213,8 @@ function PartnerReviewContent() {
                                 <button className='flex-1 py-2 rounded-xl border' 
                                 onClick={()=>setShowApprove(false)}>Cancel</button>
                                 <button className='flex-1 py-2 rounded-xl bg-black text-white'
-                                onClick={handleApprove}
-                                >Yes, Approve</button>
+                                onClick={handleApprove} disabled={loading}
+                                >{loading? <CircleDashed className="text-white animate-spin"/> : "Yes, Approve"}</button>
                             </div>
                         </motion.div>
                     </motion.div>
@@ -237,7 +245,7 @@ function PartnerReviewContent() {
                                 <button className='flex-1 py-2 rounded-xl border' 
                                 onClick={()=>setShowReject(false)}>Cancel</button>
                                 <button className='flex-1 py-2 rounded-xl bg-black text-white'
-                                onClick={handleReject}>Reject</button>
+                                onClick={handleReject}>{loading ? <CircleDashed className="text-white animate-spin"/> : "Reject"}</button>
                             </div>
                         </motion.div>
                     </motion.div>
@@ -251,7 +259,7 @@ function PartnerReviewContent() {
 export default function PartnerReviewPage() {
     return (
         <Suspense fallback={
-            <div className='min-h-screen grid -place-items-center text-gray-500'>
+            <div className='min-h-screen grid place-items-center text-gray-500'>
                 Loading Partner...
             </div>
         }>

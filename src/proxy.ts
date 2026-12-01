@@ -35,6 +35,9 @@ export async function proxy(req:NextRequest) {
     }
 
     if(pathname.startsWith("/partner")) {
+        if(pathname === "/partner/dashboard") {
+            return NextResponse.next()
+        }
         if(pathname.startsWith("/partner/onboarding")) {
             return NextResponse.next()
         }

@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { number } from "motion";
 
-type vehicleTypes = 
+export type vehicleTypes = 
     "bike" |
     "car" | 
     "loading" |

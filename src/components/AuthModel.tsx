@@ -5,14 +5,18 @@ import { Mail,Lock, X, User, CircleDashed } from 'lucide-react'
 import Image from 'next/image'
 import axios from 'axios'
 import { signIn, useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
 
 type propType = {
   open:boolean,
-  onClose:()=>void
+  onClose:()=>void,
+  onAuthenticated?:()=>void,
+  redirectTo?:string
 }
 
 type stepType = "login" | "signup" | "otp"
-function AuthModel({open, onClose}:propType) {
+function AuthModel({open, onClose, onAuthenticated, redirectTo}:propType) {
+  const router = useRouter()
   const [step, setStep] = useState<stepType>("login")
 
   const [name, setName] = useState("")
@@ -62,17 +66,45 @@ function AuthModel({open, onClose}:propType) {
 
   const handleLogin =async ()=> {
     setLoading(true)
-    const res = await signIn("credentials",{
-      email, password, redirect:false
-    })
-    setLoading(false)
-    console.log(res);
-    setPassword("")
-    setEmail("")
+    try {
+      const res = await signIn("credentials",{
+        email, password, redirect:false
+      })
+      console.log(res)
+      setPassword("")
+      setEmail("")
+
+      if(res?.ok) {
+        const {data} = await axios.get<{
+          role: string,
+          partnerOnboardingSteps: number
+        }>("/api/user/me")
+
+        if(data.role === "partner" && data.partnerOnboardingSteps > 0) {
+          setLoading(false)
+          onClose()
+          router.push("/partner/dashboard")
+          return
+        }
+
+        if(onAuthenticated) {
+          setLoading(false)
+          onClose()
+          onAuthenticated()
+          return
+        }
+      }
+
+      setLoading(false)
+    } catch (error: any) {
+      setLoading(false)
+      setError(error?.response?.data?.message || "Unable to complete sign in.")
+      console.log(error)
+    }
   }
 
   const handleGoogleLogin = async () => {
-    await signIn("google")
+    await signIn("google", redirectTo ? {callbackUrl: redirectTo} : undefined)
   }
 
   const handleChangeOtp = (index:number, value:string)=>{

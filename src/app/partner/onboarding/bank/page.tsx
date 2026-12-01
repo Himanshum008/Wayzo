@@ -42,6 +42,7 @@ function page() {
       })
       console.log(data)
       setLoading(false)
+      router.push("/partner/dashboard")
     } catch (error:any) {
       setErr(error?.response?.data?.message || "Something went wrong")
       console.log(error)

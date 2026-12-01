@@ -63,7 +63,7 @@ export async function POST(req:NextRequest) {
             return Response.json({message: "Nothing to update"},{status:400})
         }
 
-        vehicle.status=="pending"
+        vehicle.status = "pending"
         vehicle.rejectionReason=undefined
         await vehicle.save()
         partner.partnerOnboardingSteps=6

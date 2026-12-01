@@ -16,6 +16,7 @@ const Nav_Items = ["Home", "Bookings", "About Us", "Contact"];
 function Nav() {
   const pathName = usePathname();
   const [authOpen, setAuthOpen] = useState(false);
+  const [partnerAuthIntent, setPartnerAuthIntent] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -29,6 +30,18 @@ function Nav() {
     await signOut({ redirect: false });
     dispatch(setUserData(null));
     setProfileOpen(false);
+  };
+
+  const handlePartnerAction = () => {
+    if (!userData) {
+      setPartnerAuthIntent(true);
+      setAuthOpen(true);
+      return;
+    }
+
+    setProfileOpen(false);
+    setMenuOpen(false);
+    router.push(userData.role === "partner" ? "/partner/dashboard" : "/partner/onboarding/vehicle");
   };
 
   return (
@@ -65,10 +78,16 @@ function Nav() {
           <div className="flex items-center gap-3 relative">
             <div className="hidden md:block relative">
               {!userData ? (
-                <button className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
-                  onClick={() => setAuthOpen(true)}>
-                  Login
-                </button>
+                <div className="flex items-center gap-3">
+                  <button className="text-sm text-gray-300 hover:text-white"
+                    onClick={handlePartnerAction}>
+                    Become a Partner
+                  </button>
+                  <button className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
+                    onClick={() => setAuthOpen(true)}>
+                    Login
+                  </button>
+                </div>
               ) : (
                 <>
                   <button
@@ -93,9 +112,8 @@ function Nav() {
                           <p className="text-xs uppercase text-gray-500 mb-4">
                             {userData.role}
                           </p>
-                          {userData.role != "partner" && (
-                            <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl" 
-                            onClick={()=>router.push("/partner/onboarding/vehicle")}>
+                          <div className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl cursor-pointer"
+                            onClick={handlePartnerAction}>
                               <div className="flex -space-x-2">
                                 <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                                   <Bike size={16} />
@@ -109,11 +127,9 @@ function Nav() {
                               </div>
                               Became a Partner
                               <ChevronRight size={16} className="ml-auto" />
-                            </div>
-                          )}
+                          </div>
                           <button className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl mt-2"
-                            onClick={handleLogout}
-                          >
+                            onClick={handleLogout}>
                             <LogOut size={16} />
                             Logout
                           </button>
@@ -128,12 +144,18 @@ function Nav() {
             {/* Mobile icon  */}
             <div className="md:hidden">
               {!userData ? (
-                <button
-                  className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
-                  onClick={() => setAuthOpen(true)}
-                >
-                  Login
-                </button>
+                <div className="flex items-center gap-2">
+                  <button className="text-xs text-gray-300"
+                    onClick={handlePartnerAction}>
+                    Become a Partner
+                  </button>
+                  <button
+                    className="px-4 py-1.5 rounded-full bg-white text-black text-sm"
+                    onClick={() => setAuthOpen(true)}
+                  >
+                    Login
+                  </button>
+                </div>
               ) : (
                 <>
                   <button
@@ -220,9 +242,8 @@ function Nav() {
                 <p className="text-xs uppercase text-gray-500 mb-4">
                   {userData.role}
                 </p>
-                {userData.role != "partner" && (
-                  <div className="w-full flex items-centergap-3 py-3 hover:bg-gray-100 rounded-xl"
-                  onClick={()=>router.push("/partner/onboarding/vehicle")}>
+                <div className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl cursor-pointer"
+                  onClick={handlePartnerAction}>
                     <div className="flex -space-x-2">
                       <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center">
                         <Bike size={16} />
@@ -234,10 +255,9 @@ function Nav() {
                         <Truck size={16} />
                       </div>
                     </div>
-                    Became a Partner
+                    {userData.role === "partner" ? "Partner Dashboard" : "Become a Partner"}
                     <ChevronRight size={16} className="ml-auto" />
-                  </div>
-                )}
+                </div>
                 <button
                   className="w-full flex items-center gap-3 py-3 hover:bg-gray-100 rounded-xl mt-2"
                   onClick={handleLogout}
@@ -251,7 +271,18 @@ function Nav() {
         )}
       </AnimatePresence>
 
-      <AuthModel open={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthModel
+        open={authOpen}
+        onClose={() => {
+          setAuthOpen(false);
+          setPartnerAuthIntent(false);
+        }}
+        onAuthenticated={partnerAuthIntent ? () => {
+          setPartnerAuthIntent(false);
+          router.push("/partner/onboarding/vehicle");
+        } : undefined}
+        redirectTo={partnerAuthIntent ? "/?partnerIntent=1" : undefined}
+      />
     </>
   );
 }
