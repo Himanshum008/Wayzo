@@ -47,7 +47,7 @@ function HeroSection({onAuthRequired}:{onAuthRequired:()=>void}) {
         whileHover={{scale:1.05}}
         whileTap={{scale:0.95}}
         className='mt-12 bg-white px-10 py-4 rounded-full font-semibold shadow-xl'
-        onClick={()=>{!userData ? onAuthRequired() : router.push("/user/book")}}
+        onClick={()=>{!userData ? onAuthRequired() : router.push("/book")}}
         >Book Now
         </motion.button>
       </div>

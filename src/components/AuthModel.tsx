@@ -185,8 +185,8 @@ function AuthModel({open, onClose, onAuthenticated, redirectTo}:propType) {
                       onClick={handleLogin}>{!loading ? "Login" : <CircleDashed size={18} color='white' className='animate-spin'/>}
                       </button>
                     </div>
-                    <p className='mt-6 text-center text-sm text-gray-500'>Don't have an account? <div onClick={()=>setStep("signup")}
-                    className='text-black font-medium hover:underline'>Sign Up</div></p>
+                    <p className='mt-6 text-center text-sm text-gray-500'>Don't have an account? <button type="button" onClick={()=>setStep("signup")}
+                    className='text-black font-medium hover:underline'>Sign Up</button></p>
                   </motion.div>
                 )}
 
@@ -224,8 +224,8 @@ function AuthModel({open, onClose, onAuthenticated, redirectTo}:propType) {
                       onClick={handleSignUp}>{!loading ? "Send OTP" : <CircleDashed size={18} color='white' className='animate-spin'/>}
                       </button>
                     </div>
-                    <p className='mt-6 text-center text-sm text-gray-500'>Already have an account? <div onClick={()=>setStep("login")}
-                    className='text-black font-medium hover:underline'>Login</div></p>
+                    <p className='mt-6 text-center text-sm text-gray-500'>Already have an account? <button type="button" onClick={()=>setStep("login")}
+                    className='text-black font-medium hover:underline'>Login</button></p>
                   </motion.div>
                 )}
 
@@ -237,7 +237,6 @@ function AuthModel({open, onClose, onAuthenticated, redirectTo}:propType) {
                   exit={{opacity:0, x:-20}}
                   >
                     <h2 className='text-xl font-semibold'>Verify Email</h2>
-
                     <div className='mt-6 flex justify-center gap-2'>
                       {otp.map((digit, i)=>(
                         <input 

@@ -21,6 +21,10 @@ export default async function Home({searchParams}: HomeProps) {
     redirect("/partner/dashboard")
   }
 
+  if(session?.user && params.bookIntent === "1") {
+    redirect("/book")
+  }
+
   if(session?.user && params.partnerIntent === "1") {
     redirect("/partner/onboarding/vehicle")
   }
