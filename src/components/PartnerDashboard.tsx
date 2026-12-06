@@ -12,12 +12,18 @@ import ActionCard from './ActionCard'
 import axios from 'axios'
 import PricingModel from './PricingModel'
 import { IVehicle } from '@/models/vehicle.model'
+import GeoUpdater from './GeoUpdater'
 
 
 type Step = {
     id:number,
     title:string,
     route?: string
+}
+
+type PartnerLocation = {
+    latitude: number
+    longitude: number
 }
 
 const STEPS: Step[] = [
@@ -33,12 +39,16 @@ const STEPS: Step[] = [
 
 const TOTAL_STEPS = STEPS.length;
 
-function PartnerDashboard() {
+function PartnerDashboard({partnerId}:{partnerId:string}) {
     const router = useRouter()
     const [activeStep, setActiveStep] = useState(0)
     const [requestLoading, setRequestLoading] = useState(false)
     const [showPricing, setShowingPricing] = useState(false)
     const [vehicleData, setVehicleData] = useState<IVehicle | null>(null)
+    const [partnerLocation, setPartnerLocation] = useState<PartnerLocation | null>(null)
+    const [isSharingLocation, setIsSharingLocation] = useState(false)
+    const [requestingLocation, setRequestingLocation] = useState(false)
+    const [locationError, setLocationError] = useState<string | null>(null)
 
     const {userData} = useSelector((state:RootState)=>state.user)
 
@@ -67,6 +77,37 @@ function PartnerDashboard() {
 
         loadPricing()
     },[userData?.role])
+
+    useEffect(()=>{
+        if(userData?.role !== "partner" || vehicleData?.status !== "approved" || !isSharingLocation) {
+            setPartnerLocation(null)
+            return
+        }
+
+        let isActive = true
+        const loadLocation = async () => {
+            try {
+                const {data} = await axios.get<{location:PartnerLocation | null}>("/api/partner/location")
+                if(isActive) {
+                    setPartnerLocation(data.location)
+                }
+            } catch (error) {
+                if(isActive) {
+                    console.error("Failed to load partner location", error)
+                }
+            }
+        }
+
+        void loadLocation()
+        const intervalId = window.setInterval(() => {
+            void loadLocation()
+        }, 5000)
+
+        return () => {
+            isActive = false
+            window.clearInterval(intervalId)
+        }
+    },[userData?.role, vehicleData?.status, isSharingLocation])
     
     const goToStep = (step:Step)=> {
         if(step.id==6&& userData?.partnerStatus==="approved" && userData.videoKycStatus==="approved") {
@@ -220,6 +261,54 @@ function PartnerDashboard() {
                         <h2 className='text-2xl font-bold'>
                             🚀 You're Live
                         </h2>
+                        {!isSharingLocation && (
+                            <button
+                            type="button"
+                            disabled={requestingLocation}
+                            onClick={()=>{
+                                if(!navigator.geolocation) {
+                                    setLocationError("Geolocation is not supported by this browser.")
+                                    return
+                                }
+                                setLocationError(null)
+                                setRequestingLocation(true)
+                                navigator.geolocation.getCurrentPosition(
+                                    () => {
+                                        setRequestingLocation(false)
+                                        setIsSharingLocation(true)
+                                    },
+                                    (error) => {
+                                        setRequestingLocation(false)
+                                        setLocationError(
+                                            error.code === 1
+                                                ? "Location access was denied. Allow it in your browser settings and try again."
+                                                : "Unable to get your location. Please try again."
+                                        )
+                                    },
+                                    {enableHighAccuracy:true, maximumAge:5000}
+                                )
+                            }}
+                            className='mt-4 rounded-xl bg-white px-5 py-3 font-semibold text-black disabled:opacity-60'
+                            >
+                                {requestingLocation ? "Requesting location..." : "Share live location"}
+                            </button>
+                        )}
+                        {isSharingLocation && <GeoUpdater userId={partnerId}/>}
+                        {locationError && (
+                            <p className='mt-3 text-sm text-red-300'>{locationError}</p>
+                        )}
+                        <div className='mt-4 rounded-xl bg-white/10 p-4'>
+                            <p className='font-semibold'>Live location</p>
+                            {partnerLocation ? (
+                                <p className='mt-1 text-sm text-gray-300'>
+                                    Latitude: {partnerLocation.latitude.toFixed(6)} · Longitude: {partnerLocation.longitude.toFixed(6)}
+                                </p>
+                            ) : (
+                                <p className='mt-1 text-sm text-gray-300'>
+                                    Waiting for your GPS location. Allow location access in your browser.
+                                </p>
+                            )}
+                        </div>
 
                         <button className='mt-6 bg-white text-black px-6 py-3 rounded-xl font-semibold 
                         flex items-center gap-2'>

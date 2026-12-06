@@ -5,6 +5,9 @@ import Nav from "@/components/Nav";
 import PublicHome from "@/components/PublicHome";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import GeoUpdater from "@/components/GeoUpdater";
+import User from "@/models/user.model";
+import connectDb from "@/lib/db";
 
 export const instant = false;
 
@@ -13,7 +16,8 @@ type HomeProps = {
 }
 
 export default async function Home({searchParams}: HomeProps) {
-  await connection();
+  // await connection();
+  await connectDb()
   const session = await auth()
   const params = await searchParams
 
@@ -28,9 +32,11 @@ export default async function Home({searchParams}: HomeProps) {
   if(session?.user && params.partnerIntent === "1") {
     redirect("/partner/onboarding/vehicle")
   }
+  const user = await User.findOne({email:session?.user?.email})
 
   return (
     <div className="w-full min-h-screen bg-white">
+      <GeoUpdater userId={user._id}/>
       {session?.user?.role === "admin"
         ? <AdminDashboard />
         : <><PublicHome /><Nav /></>}

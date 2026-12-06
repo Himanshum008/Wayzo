@@ -8,7 +8,8 @@ type VideoKycStatus =
     "rejected";
 
 
-export interface IUser extends Document{
+export interface IUser {
+    _id?: mongoose.Types.ObjectId;
     name:string;
     email:string;
     password?:string;
@@ -23,6 +24,12 @@ export interface IUser extends Document{
     videoKycStatus:VideoKycStatus,
     videoKycRoomId:string,
     videoKycRejectionReason:string,
+    socketId:string | null,
+    location?:{
+        type:"Point",
+        coordinates:[number, number]
+    },
+    isOnline: boolean
     createdAt:Date;
     updatedAt:Date;
 }
@@ -88,9 +95,27 @@ const userSchema = new mongoose.Schema<IUser>({
     },
     videoKycRejectionReason: {
         type:String
+    },
+    socketId: {
+        type:String,
+        default:null
+    },
+    location: {
+        type:{
+            type:String,
+            enum:["Point"]
+        },
+        coordinates:[Number]
+    },
+    isOnline: {
+        type:Boolean,
+        default:false,
+        index:true
     }
 },{timestamps:true})
 
+userSchema.index({location:"2dsphere"})
+
 const User = mongoose.models.User || mongoose.model("User",userSchema)
 
-export default User
+export default User 

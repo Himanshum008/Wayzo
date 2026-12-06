@@ -4,6 +4,7 @@ import "./globals.css";
 import Provider from "@/lib/Provider";
 import ReduxProvider from "@/lib/ReduxProvider";
 import InitUser from "@/InitUser";
+import "leaflet/dist/leaflet.css"
 
 
 const geistSans = Geist({
