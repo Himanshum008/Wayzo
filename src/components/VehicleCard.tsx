@@ -2,7 +2,7 @@
 import { vehicleTypes } from '@/models/vehicle.model'
 import React from 'react'
 import {motion} from "motion/react"
-import { ArrowLeft, ArrowRight, Bike, Car, Clock, Gauge, IndianRupee, Star, Truck } from 'lucide-react'
+import { ArrowRight, Bike, Car, Clock, Gauge, IndianRupee, Star, Truck } from 'lucide-react'
 
 const TYPE_CONFIG:any = {
   bike: {label: "Bike", Icon:Bike},
