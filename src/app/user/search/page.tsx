@@ -1,5 +1,5 @@
 'use client'
-import React, { Suspense, useEffect, useState } from 'react'
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import {AnimatePresence, motion} from "motion/react"
 import { ArrowLeft, Bike, Car, Icon, MapPin, Navigation, RefreshCcw, Search, Truck, Zap } from 'lucide-react'
@@ -18,19 +18,20 @@ const VEHICLE_META:any = {
 }
 
 interface IVehicle {
-    owner: string
-    type:vehicleTypes,
-    vehicleModel: string,
-    number:string,
-    imageUrl?:string,
-    baseFare?:number,
-    pricePerKM?:number,
-    waitingCharge?:number,
-    status:"approved" | "pending" | "rejected"
-    rejectionReason?:string,
-    isActive:boolean,
-    createdAt:Date,
-    updatedAt:Date
+  _id:string
+  owner: string
+  type:vehicleTypes,
+  vehicleModel: string,
+  number:string,
+  imageUrl?:string,
+  baseFare?:number,
+  pricePerKM?:number,
+  waitingCharge?:number,
+  status:"approved" | "pending" | "rejected"
+  rejectionReason?:string,
+  isActive:boolean,
+  createdAt:Date,
+  updatedAt:Date
 }
 
 const SearchMap = dynamic(() => import('@/components/SearchMap'), {
@@ -59,7 +60,7 @@ function SearchPageContent() {
     const [loading, setLoading] = useState(false)
     const meta = VEHICLE_META[vehicle]
 
-    const getNearByVehicles = async (latitude:number, longitude:number, vehicleType:string|null) => {
+    const getNearByVehicles = async (latitude:number, longitude:number, vehicleType:string) => {
       setLoading(true)
       try {
         const {data} = await axios.post("/api/vehicles/near-by", {
@@ -67,11 +68,10 @@ function SearchPageContent() {
           longitude,
           vehicleType,
         })
-        console.log(data)
         setVehicles(data)
+        setLoading(false)
       } catch (error) {
-        console.log(error)
-      } finally {
+        console.error("Failed to load nearby vehicles", error)
         setLoading(false)
       }
     }
@@ -79,7 +79,7 @@ function SearchPageContent() {
     useEffect(()=>{
       if (pickUpLat === undefined || pickUpLon === undefined || !Number.isFinite(pickUpLat) || !Number.isFinite(pickUpLon)) return
       getNearByVehicles(pickUpLat, pickUpLon, vehicle)
-    },[pickUpLat, pickUpLon, pickUp])
+    },[pickUpLat, pickUpLon, pickUp, vehicle])
 
   return (
     <div className='min-h-screen bg-zinc-100 text-zinc-900 overflow-x-hidden'>
@@ -240,7 +240,8 @@ function SearchPageContent() {
                           drop,
                           vehicle:v.type,
                           driverId:v.owner,
-                          fare:String(v.baseFare! + (v.pricePerKM! * km)),
+                          vehicleId:String(v._id),
+                          fare:String(Math.round(v.baseFare! + (v.pricePerKM! * km))),
                           pickUpLat:String(pickUpLat),
                           pickUpLon:String(pickUpLon),
                           dropLat:String(dropLat),

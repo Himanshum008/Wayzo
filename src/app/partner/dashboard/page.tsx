@@ -6,8 +6,30 @@ import connectDb from "@/lib/db";
 import Vehicle from "@/models/vehicle.model";
 import User from "@/models/user.model";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-export default async function PartnerDashboardPage() {
+export default function PartnerDashboardPage() {
+  return (
+    <div className="w-full min-h-screen bg-white">
+      <Nav />
+      <Suspense
+        fallback={
+          <div
+            className="min-h-[60vh] flex items-center justify-center"
+            role="status"
+          >
+            Loading dashboard...
+          </div>
+        }
+      >
+        <PartnerDashboardContent />
+      </Suspense>
+      <Footer />
+    </div>
+  );
+}
+
+async function PartnerDashboardContent() {
   const session = await auth();
   if (!session?.user?.email || session.user.role !== "partner") {
     redirect("/");
@@ -24,11 +46,5 @@ export default async function PartnerDashboardPage() {
     redirect("/");
   }
 
-  return (
-    <div className="w-full min-h-screen bg-white">
-      <Nav />
-      <PartnerDashboard partnerId={partnerId} />
-      <Footer />
-    </div>
-  );
+  return <PartnerDashboard partnerId={partnerId} />;
 }

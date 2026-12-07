@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
-type BookingStatus = "requested"
+type BookingStatus = "idle"
+    | "requested"
     | "awaiting_payment"
     | "confirmed"
     | "started"
@@ -106,8 +107,8 @@ const bookingSchema = new mongoose.Schema<IBooking>({
     bookingStatus: {
         type:String,
         enum: [
-            "requested", "awaiting_payment", "confirmed", "started", "started", "completed", "cancelled", "rejected", "expired"],
-            default:"requested"
+            "idle", "requested", "awaiting_payment", "confirmed", "started", "started", "completed", "cancelled", "rejected", "expired"],
+            default:"idle"
     },
     paymentStatus: {
         type:String,

@@ -49,7 +49,14 @@ function page() {
                 setResults([])
                 return;
             }
-            const {data} = await axios.get(`https://photon.komoot.io/api/?q=${encodeURIComponent(q.trim())}&limit=8&lang=en`)
+            const {data} = await axios.get(`https://api.geoapify.com/v1/geocode/autocomplete`, {
+                params: {
+                    text:q.trim(),
+                    apiKey:process.env.NEXT_PUBLIC_GEOAPI_API_KEY,
+                    filter:"countrycode:in",
+                    limit:3
+                }
+            })
             console.log(data)
             let result:Place[] = (data.features ?? []).map((f:any)=>({
                 id:String(f.properties.osm_id),
@@ -78,7 +85,14 @@ function page() {
         setLocating(true)
         navigator.geolocation.getCurrentPosition(async ({coords})=> {
             try {
-                const {data} = await axios.get(`https://photon.komoot.io/reverse?lon=${coords.longitude}&lat=${coords.latitude}`)
+                const {data} = await axios.get(`https://api.geoapify.com/v1/geocode/reverse`, {
+                    params:{
+                        lat:coords.latitude,
+                        lon:coords.longitude,
+                        apiKey:process.env.NEXT_PUBLIC_GEOAPI_API_KEY,
+                        filter:"countrycode:in"
+                    }
+                })
                 setLocating(false)
                 if(data.features.length) {
                     const p = data.features[0].properties

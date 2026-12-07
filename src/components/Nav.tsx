@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +10,7 @@ import { AppDispatch, RootState } from "@/redux/store";
 import { Bike, Car, ChevronRight, LogOut, Menu, Truck, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { setUserData } from "@/redux/userSlice";
+import axios from "axios";
 
 const Nav_Items = ["Home", "Bookings", "About Us", "Contact"];
 
@@ -19,6 +20,7 @@ function Nav() {
   const [partnerAuthIntent, setPartnerAuthIntent] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingCount, setPendingCount] = useState<number>(0)
 
   const { userData } = useSelector((state: RootState) => state.user);
 
@@ -44,6 +46,21 @@ function Nav() {
     router.push(userData.role === "partner" ? "/partner/dashboard" : "/partner/onboarding/vehicle");
   };
 
+  const fetchCount = async ()=> {
+    try {
+      const {data} = await axios.get<number>("/api/partner/bookings/pending-request-count")
+      setPendingCount(data)
+    } catch (error) {
+      console.error("Failed to fetch pending booking request count", error)
+    }
+  }
+
+  useEffect(()=>{
+    if(userData?.role=="partner") {
+      fetchCount()
+    }
+  },[userData?.role])
+
   return (
     <>
       <motion.div
@@ -55,7 +72,21 @@ function Nav() {
         <div className="max-w-7xl mx-auto px-4 md:px-8 flex items-center justify-between">
           <Image src={"/logo.png"} alt="logo" width={44} height={44} priority />
           <div className="hidden md:flex items-center gap-10">
-            {Nav_Items.map((i, index) => {
+            {userData?.role=="partner" ? (
+              <>
+              <Link className="relative text-sm font-medium text-gray-300 hover:text-white 
+              transition" href={"/"}>Home</Link>
+              <Link className="relative text-sm font-medium text-gray-300 hover:text-white 
+              transition" href={"/partner/pending-requests"}>Pending Requests
+              <span className="absolute -top-2 -right-5 w-6 h-6 bg-white text-black text-xs 
+              rounded-full flex items-center justify-center font-bold">{pendingCount}</span></Link>
+              <Link className="relative text-sm font-medium text-gray-300 
+              hover:text-white transition" href={"/partner/bookings"}>Bookings</Link>
+              <Link className="relative text-sm font-medium text-gray-300 
+              hover:text-white transition" href={"/partner/active-ride"}>Active Ride</Link>
+              </>
+            ):
+            Nav_Items.map((i, index) => {
               let href;
               if (i == "Home") {
                 href = "/";
@@ -74,6 +105,7 @@ function Nav() {
                 </Link>
               );
             })}
+            
           </div>
           <div className="flex items-center gap-3 relative">
             <div className="hidden md:block relative">

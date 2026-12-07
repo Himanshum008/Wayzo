@@ -13,6 +13,7 @@ import axios from 'axios'
 import PricingModel from './PricingModel'
 import { IVehicle } from '@/models/vehicle.model'
 import GeoUpdater from './GeoUpdater'
+import { getSocket } from '@/lib/socket'
 
 
 type Step = {
@@ -51,6 +52,14 @@ function PartnerDashboard({partnerId}:{partnerId:string}) {
     const [locationError, setLocationError] = useState<string | null>(null)
 
     const {userData} = useSelector((state:RootState)=>state.user)
+
+    useEffect(()=>{
+        if(userData?.role !== "partner") {
+            return
+        }
+
+        getSocket().emit("identity", partnerId)
+    },[partnerId, userData?.role])
 
     useEffect(()=> {
         if(userData) {

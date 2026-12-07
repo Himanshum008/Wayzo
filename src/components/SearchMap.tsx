@@ -76,7 +76,14 @@ function SearchMap({pickUp, drop, onChange, onDistance}:props) {
   
   const goeCoding = async (q:string):Promise<[number, number] | null>=> {
     try {
-      const {data} = await axios.get(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`)
+      const {data} = await axios.get(`https://api.geoapify.com/v1/geocode/autocomplete`, {
+                params: {
+                    text:q.trim(),
+                    apiKey:process.env.NEXT_PUBLIC_GEOAPI_API_KEY,
+                    filter:"countrycode:in",
+                    limit:1
+                }
+            })
       if(!data.features.length) return null
       const [lon, lat] = data.features[0].geometry.coordinates
       return [lat,lon]
@@ -87,7 +94,14 @@ function SearchMap({pickUp, drop, onChange, onDistance}:props) {
   }
 
   const reverseGeoCoding = async (lat:number, lon:number)=> {
-    const {data} = await axios.get(`https://photon.komoot.io/reverse?lon=${lon}&lat=${lat}`)
+    const {data} = await axios.get(`https://api.geoapify.com/v1/geocode/reverse`, {
+                    params:{
+                        lat,
+                        lon,
+                        apiKey:process.env.NEXT_PUBLIC_GEOAPI_API_KEY,
+                        filter:"countrycode:in"
+                    }
+                })
     if(!data.features.length) return;
       const p = data.features[0].properties
       return [p.name, p.street, p.city, p.state, p.country].filter(Boolean).join(",")

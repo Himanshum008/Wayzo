@@ -1,8 +1,9 @@
 'use client'
 import React, { Suspense, useState } from 'react'
-import {motion} from "motion/react"
-import { Bike, Car, IndianRupee, MapPin, Navigation, Truck } from 'lucide-react'
+import {AnimatePresence, motion} from "motion/react"
+import { ArrowRight, Bike, Car, Clock, CreditCard, IndianRupee, MapPin, Navigation, ShieldCheck, Truck } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import axios from 'axios'
 
 const VEHICLE_META:any = {
   bike: {label: "Bike", Icon:Bike},
@@ -12,20 +13,51 @@ const VEHICLE_META:any = {
   truck: {label: "Truck", Icon:Truck},
 }
 
+type Status = "idle" | "requested" | "awaiting_payment" | "confirmed" | "started" | "completed" | "cancelled" | "rejected" | "expired";
+
 function CheckoutPageContent() {
     const router = useRouter()
     const params = useSearchParams()
     
     const vehicle = params.get("vehicle") || ""
+    const driverId = params.get("driverId") || ""
+    const vehicleId = params.get("vehicleId") || ""
     const mobile = params.get("mobile") || ""
     const [pickUp, setPickUp] = useState(params.get("pickUp") || "")
     const [drop, setDrop] = useState(params.get("drop") || "")
-    const pickUpLat = Number(params.get("pickuplat"))
-    const pickUpLon = Number(params.get("pickuplat"))
-    const dropLat = Number(params.get("droplat"))
-    const dropLon = Number(params.get("droplon"))
+    const pickUpLat = Number(params.get("pickupLat"))
+    const pickUpLon = Number(params.get("pickupLon"))
+    const dropLat = Number(params.get("dropLat"))
+    const dropLon = Number(params.get("dropLon"))
     const fare = params.get("fare") || ""
     const {Icon, label} = VEHICLE_META[vehicle]
+
+    const [status, setStatus] = useState<Status>("idle")
+
+    const handleRequestBooking = async ()=>{
+        try {
+            console.log(dropLat)
+            const {data} = await axios.post("/api/booking/create", {
+                driverId, 
+                vehicleId, 
+                pickUpAddress:pickUp,
+                dropAddress:drop,
+                pickUpLocation:{
+                    type:"Point",
+                    coordinates:[pickUpLon, pickUpLat]
+                },
+                dropLocation:{
+                    type:"Point",
+                    coordinates:[dropLon, dropLat]
+                },
+                fare,
+                mobileNumber:mobile
+            })
+            console.log(data)
+        } catch (error:any) {
+            console.log(error.response.data.message)
+        }
+    }
 
   return (
     <div className='min-h-screen bg-zinc-100 px-4 py-12'>
@@ -116,6 +148,53 @@ function CheckoutPageContent() {
                 className='bg-white rounded-3xl border border-zinc-200 overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.07)]'
                 >
                     <div className='h-1 bg-zinc-900'/>
+                    
+                    <div className='flex-1 p-8 sm:p-10 flex flex-col'>
+                        <AnimatePresence mode='wait'>
+                            {status=="idle" && (
+                                <motion.div
+                                key="idle"
+                                initial={{opacity:0, y:12}}
+                                animate={{opacity:1, y:0}}
+                                exit={{opacity:0, y:12}}
+                                transition={{duration:0.3}}
+                                className='flex flex-col flex-1 justify-between'
+                                >
+                                    <div>
+                                        <p className='text-[10px] font-black uppercase tracking-[0.18em] 
+                                        text-zinc-400 mb-1'>Ready to go?</p>
+                                        <h3 className='text-2xl font-black text-zinc-900 mb-6'>Confirm Your Ride</h3>
+                                        <div className='bg-zinc-50 border-zinc-100 rounded-2xl p-5 space-y-3'>
+                                            {
+                                                [
+                                                    {icon: <Clock size={14}/>, text: "Driver will respond within 2-5 minutes"},
+                                                    {icon: <ShieldCheck size={14} />, text: "Verified & insured drivers"},
+                                                    {icon:<CreditCard size={14} />, text: "Pay after driver accepts"},
+                                                ].map((item, i)=>(
+                                                    <div key={i} className='flex items-center gap-3'>
+                                                        <div className='w-7 h-7 rounded-xl bg-zinc-200 flex items-center
+                                                        justify-center text-zinc-600 shrink-0'>{item.icon}</div>
+                                                        <p className='text-zinc-500 text-xs font-medium'>{item.text}</p>
+                                                    </div>
+                                                ))
+                                            }
+                                        </div>
+                                    </div>
+                                    <motion.button
+                                    whileTap={{scale:0.97}}
+                                    whileHover={{scale:1.02}}
+                                    onClick={handleRequestBooking}
+                                    className='w-full h-14 mt-8 bg-zinc-900 hover:bg-black disabled:opacity-40 text-white
+                                    font-black text-sm rounded-2xl flex items-center justify-center gap-2.5 transition-colors shadow-md'
+                                    >
+                                        <span>Request Ride</span><ArrowRight size={15} />
+                                    </motion.button>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                        
+                    </div>
+
                 </motion.div>
             </div>
         </div>
