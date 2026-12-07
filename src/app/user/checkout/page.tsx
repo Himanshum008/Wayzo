@@ -36,7 +36,6 @@ function CheckoutPageContent() {
 
     const handleRequestBooking = async ()=>{
         try {
-            console.log(dropLat)
             const {data} = await axios.post("/api/booking/create", {
                 driverId, 
                 vehicleId, 

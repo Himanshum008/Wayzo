@@ -27,7 +27,7 @@ export async function POST(req:NextRequest) {
             mobileNumber
         } = await req.json()
 
-        if(!driverId || !vehicleId || !pickUpLocation.coordinates || !dropLocation.coordinates || !fare || !mobileNumber) {
+        if(!driverId || !vehicleId || !pickUpLocation.coordinates || !dropLocation.coordinates) {
             return NextResponse.json(
                 {message:"Missing required details"},
                 {status:400}

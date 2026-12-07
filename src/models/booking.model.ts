@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-type BookingStatus = "idle"
+ export type BookingStatus = "idle"
     | "requested"
     | "awaiting_payment"
     | "confirmed"
@@ -11,12 +11,12 @@ type BookingStatus = "idle"
     | "rejected"
     | "expired";
 
-type PaymentStatus = "pending"
+export type PaymentStatus = "pending"
     | "paid"
     | "cash"
     | "failed";
 
-interface IBooking {
+export interface IBooking {
     user:mongoose.Types.ObjectId
     driver:mongoose.Types.ObjectId
     vehicle:mongoose.Types.ObjectId
@@ -40,6 +40,7 @@ interface IBooking {
 
     bookingStatus:BookingStatus
     paymentStatus:PaymentStatus
+    paymentDeadline:Date
 
     adminCommission:number
     partnerAmount:number
@@ -114,6 +115,9 @@ const bookingSchema = new mongoose.Schema<IBooking>({
         type:String,
         enum: ["pending", "paid", "cash", "failed"],
         default:"pending"
+    },
+    paymentDeadline:{
+        type:Date
     },
     adminCommission: {
         type:Number,
