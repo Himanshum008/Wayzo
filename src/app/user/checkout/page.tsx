@@ -4,7 +4,7 @@ import {AnimatePresence, motion} from "motion/react"
 import { ArrowRight, Banknote, Bike, Car, CheckCircle, Clock, CreditCard, IndianRupee, Loader2, MapPin, Navigation, ShieldCheck, Truck, Wallet, XCircle } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
-import { sub } from 'motion/react-client'
+import { data, sub } from 'motion/react-client'
 
 const VEHICLE_META:any = {
   bike: {label: "Bike", Icon:Bike},
@@ -64,6 +64,78 @@ function CheckoutPageContent() {
             setLoading(false)
         } catch (error:any) {
             console.log(error.response.data.message)
+            setLoading(false)
+        }
+    }
+
+    const loadRazorpayScript = ()=> {
+        return new Promise((resolve)=>{
+            if(typeof window ==="undefined") {
+                resolve(false)
+                return;
+            }
+
+            if((window as any).Razorpay) {
+                resolve(true)
+                return;
+            }
+
+            const script = document.createElement("script")
+            script.src =" https://checkout.razorpay.com/v1/checkout.js"
+            script.onload=() =>resolve(true)
+            script.onerror=()=>resolve(false)
+            document.body.appendChild(script)
+        })
+    }
+
+    const handleConfirmPayment = async () => {
+        if(!booking || !paymentMethod) return;
+        setLoading(true)
+        try {
+            if(paymentMethod=="online") {
+                const razorpayLoaded = await loadRazorpayScript()
+                if(!razorpayLoaded) {
+                    alert("razorpay script failed to load")
+                }
+                
+                const {data} = await axios.post("/api/payment/create",{
+                    bookingId:booking._id
+                })
+
+                const paymentObject = new (window as any).Razorpay({
+                    key:process.env.NEXT_PUBLIC_RAYZORPAY_KEY_ID,
+                    amount:data.amount,
+                    currency:"INR",
+                    name:"WAYZO",
+                    description:"Ride Payment",
+                    order_id:data.orderId,
+                    handler: async function(response:any) {
+                        console.log(response)
+                        const {data} = await axios.post("/api/payment/verify", {
+                            bookingId:booking._id,
+                            ...response
+                        })
+                        setLoading(false)
+
+                        if(data.success) {
+                            setStatus("confirmed")
+                            window.location.href = `/ride/${booking._id}`
+                        }
+                    }
+                })
+
+                paymentObject.open()
+            }else {
+                setLoading(true)
+                const {data} = await axios.get(`/api/booking/${booking._id}/confirm`)
+                if(data.success) {
+                    setStatus("confirmed")
+                    setLoading(false)
+                    window.location.href = `/ride/${booking._id}`
+                }
+            }
+        } catch (error) {
+            console.log(error)
             setLoading(false)
         }
     }
@@ -376,14 +448,75 @@ function CheckoutPageContent() {
                                     whileTap={{scale:0.97}}
                                     whileHover={paymentMethod ? {scale:1.02} : {}}
                                     disabled={!paymentMethod}
+                                    onClick={handleConfirmPayment}
                                     className='w-full h-14 bg-zinc-900 disabled:bg-black disabled:opacity-30 text-white mt-auto
                                     font-black text-sm rounded-2xl flex items-center justify-center gap-2.5 transition-colors shadow-md'
                                     >
-                                        {paymentMethod=="cash" 
+                                        {loading ? <Loader2 size={17} className='animate-spin'/> 
+                                        : paymentMethod=="cash" 
                                         ? <><Banknote size={16}/><span>Confirm Cash Ride</span></>
                                         : <><span>Proceed to Payment</span><ArrowRight size={16}/></>}
                                     </motion.button>
 
+                                </motion.div>
+                            )}
+
+                            {status=="confirmed" && (
+                                <motion.div
+                                key="confirmed"
+                                initial={{opacity:0, scale:0.94}}
+                                animate={{opacity:1, scale:1}}
+                                exit={{opacity:0}}
+                                transition={{duration:0.4}}
+                                className='flex flex-col flex-1 items-center justify-center gap-6 text-center'
+                                >
+                                    <motion.div
+                                    initial={{scale:0, rotate:-20}}
+                                    animate={{scale:1, rotate:0}}
+                                    transition={{type:"spring", stiffness:240, damping:14, delay:0.1}}
+                                    className='relative'
+                                    >
+                                        <div className='w-24 h-24 rounded-full bg-zinc-100 border-2 border-zinc-200 
+                                        flex items-center justify-center'>
+                                            <CheckCircle size={44} className='text-zinc-900'/>
+                                        </div>
+                                        {[0,1].map(i=>(
+                                            <motion.div
+                                            initial={{scale:1, opacity:0.5}}
+                                            animate={{scale:2.2 + i * 0.6, opacity:0}}
+                                            transition={{duration:0.9, delay:0.2 + i * 0.15}}
+                                            className='absolute inset-0 rounded-full border-2 border-zinc-900'
+                                            />
+                                        ))}
+                                    </motion.div>
+                                    <div>
+                                        <motion.h3
+                                        initial={{opacity:0, y:8}}
+                                        animate={{opacity:1, y:0}}
+                                        transition={{delay:0.3}}
+                                        className='text-2xl font-black text-zinc-900 mb-1'
+                                        >Ride Confirmed</motion.h3>
+                                        <motion.p
+                                        initial={{opacity:0}}
+                                        animate={{opacity:1}}
+                                        transition={{delay:0.4}}
+                                        className='text-zinc-400 text-sm font-medium max-w-xs'
+                                        >
+                                            Your driver is on the way. Track live from ride screen.
+                                        </motion.p>
+                                    </div>
+
+                                    <motion.button
+                                    initial={{opacity:0, y:8}}
+                                    animate={{opacity:1, y:0}}
+                                    transition={{delay:0.5}}
+                                    whileTap={{scale:0.97}}
+                                    whileHover={{scale:1.03}}
+                                    onClick={()=>{window.location.href = `/ride/${booking._id}`}}
+                                    className='flex items-center gap-2.5 bg-zinc-900 hover:bg-black text-white font-black text-sm
+                                    px-8 py-4 rounded-2xl transition-colors shadow-md'
+                                    >Track Your Ride <ArrowRight size={16}/>
+                                    </motion.button>
                                 </motion.div>
                             )}
                         </AnimatePresence>
