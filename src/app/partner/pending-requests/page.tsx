@@ -4,6 +4,7 @@ import {motion} from "motion/react"
 import axios from 'axios'
 import { Clock, IndianRupee, Loader2, MapPin, Navigation } from 'lucide-react'
 import { BookingStatus, PaymentStatus } from '@/models/booking.model'
+import { useRouter } from 'next/navigation'
 
 interface IBooking {
   _id:string
@@ -42,6 +43,7 @@ interface IBooking {
 }
 
 function page() {
+  const router = useRouter()
   const [bookings, setBookings] = useState<IBooking[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -60,7 +62,7 @@ function page() {
   const handleAccept = async (id:string) => {
     try {
       const {data} = await axios.post(`/api/partner/bookings/${id}/accept`)
-      console.log(data)
+      router.push("/partner/bookings")
     } catch (error) {
       console.log(error)
     }
@@ -69,7 +71,7 @@ function page() {
   const handleReject = async (id:string) => {
     try {
       const {data} = await axios.post(`/api/partner/bookings/${id}/reject`)
-      console.log(data)
+      window.location.reload()
     } catch (error:any) {
       console.log(error.response.data.message)
     }

@@ -320,7 +320,7 @@ function PartnerDashboard({partnerId}:{partnerId:string}) {
                         </div>
 
                         <button className='mt-6 bg-white text-black px-6 py-3 rounded-xl font-semibold 
-                        flex items-center gap-2'>
+                        flex items-center gap-2' onClick={()=>router.push("/partner/bookings")}>
                             Go to Bookings <ArrowRight size={16}/>
                         </button>
                     </motion.div>
