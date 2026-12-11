@@ -5,6 +5,7 @@ import { ArrowRight, Banknote, Bike, Car, CheckCircle, Clock, CreditCard, Indian
 import { useRouter, useSearchParams } from 'next/navigation'
 import axios from 'axios'
 import { data, sub } from 'motion/react-client'
+import { getSocket } from '@/lib/socket'
 
 const VEHICLE_META:any = {
   bike: {label: "Bike", Icon:Bike},
@@ -26,8 +27,8 @@ function CheckoutPageContent() {
     const mobile = params.get("mobile") || ""
     const [pickUp, setPickUp] = useState(params.get("pickUp") || "")
     const [drop, setDrop] = useState(params.get("drop") || "")
-    const pickUpLat = Number(params.get("pickupLat"))
-    const pickUpLon = Number(params.get("pickupLon"))
+    const pickUpLat = Number(params.get("pickUpLat"))
+    const pickUpLon = Number(params.get("pickUpLon"))
     const dropLat = Number(params.get("dropLat"))
     const dropLon = Number(params.get("dropLon"))
     const fare = params.get("fare") || ""
@@ -178,6 +179,20 @@ function CheckoutPageContent() {
         return ()=>{clearTimeout(t)}
     },[status])
 
+    useEffect(()=>{
+        const socket = getSocket()
+        socket.on("accept-booking", (data)=>{
+          setStatus(data)
+        })
+        socket.on("reject-booking", (data)=>{
+          setStatus(data)
+        })
+        return ()=>{
+          socket.off("accept-booking")
+          socket.off("reject-booking")
+        }
+      },[])
+
   return (
     <div className='min-h-screen bg-zinc-100 px-4 py-12'>
         <div className='relative max-w-6xl mx-auto z-10'>
@@ -270,7 +285,7 @@ function CheckoutPageContent() {
                     
                     <div className='flex-1 p-8 sm:p-10 flex flex-col'>
                         <AnimatePresence mode='wait'>
-                            {status=="idle" && (
+                            {(status=="idle" || status=="rejected") && (
                                 <motion.div
                                 key="idle"
                                 initial={{opacity:0, y:12}}

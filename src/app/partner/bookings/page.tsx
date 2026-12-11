@@ -12,10 +12,8 @@ interface IBooking {
     user:IUser
     driver:IUser
     vehicle:IVehicle
-
     pickUpAddress:string
     dropAddress:string
-
     pickUpLocation: {
         type:"Point", 
         coordinates:[number, number]
@@ -24,24 +22,18 @@ interface IBooking {
         type:"Point", 
         coordinates:[number, number]
     }
-
     fare:number
-
     userMobileNumber:string
     driverMobileNumber:string
-
     bookingStatus:BookingStatus
     paymentStatus:PaymentStatus
     paymentDeadline:Date
-
     adminCommission:number
     partnerAmount:number
-
     pickUpOtp:string
     pickUpOtpExpires:Date
     dropOtp:string
     dropOtpExpires:Date
-
     createdAt?:Date
     updatedAt?:Date
 }
@@ -254,7 +246,8 @@ function page() {
                                                 : 'bg-yellow-100 text-yellow-700'
                                             }`}>{b.paymentStatus}</span>
                                             </div>
-                                            {b.bookingStatus!=="completed" && (
+                                            {(b.bookingStatus==="completed" || b.bookingStatus==="confirmed" 
+                                            || b.bookingStatus==="started") && (
                                                 <div className='flex items-center gap-2'>
                                                     <button onClick={()=>router.push("/partner/active-ride")}
                                                     className='flex items-center gap-1 text-sm font-medium text-blue-600 

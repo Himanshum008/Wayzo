@@ -5,6 +5,8 @@ import axios from 'axios'
 import { Clock, IndianRupee, Loader2, MapPin, Navigation } from 'lucide-react'
 import { BookingStatus, PaymentStatus } from '@/models/booking.model'
 import { useRouter } from 'next/navigation'
+import { getSocket } from '@/lib/socket'
+import { PREVIEW_PROPS_MANIFEST } from 'next/dist/shared/lib/constants'
 
 interface IBooking {
   _id:string
@@ -79,6 +81,16 @@ function page() {
 
   useEffect(()=>{
     fetchingPendingRequest()
+  },[])
+
+  useEffect(()=>{
+    const socket = getSocket()
+    socket.on("new-booking", (data)=>{
+      setBookings((prev)=>[...prev, data])
+    })
+    return ()=>{
+      socket.off("new-booking")
+    }
   },[])
   return (
     <div className='min-h-screen bg-[#f4f5f7]'>

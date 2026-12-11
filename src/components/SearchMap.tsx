@@ -1,6 +1,6 @@
 import axios from 'axios'
 import * as L from 'leaflet'
-import { MapPin, Navigation, Navigation2 } from 'lucide-react'
+import { MapPin, Navigation2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import React, { useEffect, useState } from 'react'
 import { MapContainer, Marker, Polyline, TileLayer, useMap } from 'react-leaflet'
@@ -58,7 +58,7 @@ box-shadow:0 2px 12px rgba(0,0,0,0.25);
 ">DROP</div>
 <div style="width: 2px;height:10px; background: #0a0a0a; opacity:0.4"></div>
 <div style="
-width: 13px; height: 13px; background: #00a0a; border-radius: 50%;
+width: 13px; height: 13px; background: #0a0a0a; border-radius: 50%;
 border: 3px solid #fff;
 box-shadow:000 2px rgba(0,0,0,0.15), 0 3px 10px rgba(0,0,0,0.3);
 "></div>`,

@@ -3,7 +3,6 @@ import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import PartnerDashboard from "@/components/PartnerDashboard";
 import connectDb from "@/lib/db";
-import Vehicle from "@/models/vehicle.model";
 import User from "@/models/user.model";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";

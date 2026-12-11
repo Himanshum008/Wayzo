@@ -1,5 +1,6 @@
 import connectDb from "@/lib/db";
 import Booking from "@/models/booking.model";
+import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(
@@ -20,6 +21,12 @@ export async function POST(
 
         booking.bookingStatus = "rejected"
         await booking.save()
+
+        await axios.post(`${process.env.NEXT_PUBLIC_SOCKET_SERVER_URL}/emit`, {
+                    event:"reject-booking",
+                    userId:booking.user,
+                    data: booking.status
+                })
 
         return NextResponse.json(
                 {success:"rejected"},
