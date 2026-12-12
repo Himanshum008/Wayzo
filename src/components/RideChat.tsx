@@ -2,8 +2,9 @@
 
 import axios from "axios";
 import { Send, Sparkles, X } from "lucide-react";
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { getSocket } from "@/lib/socket";
 
 type Message = {
   _id?: string;
@@ -34,22 +35,28 @@ function RideChat({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiNotice, setAiNotice] = useState<string | null>(null);
   const [lastSuggestedFor, setLastSuggestedFor] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    async function getAllMessages() {
-      try {
-        const { data } = await axios.post<Message[]>("/api/chat/get-all", {
-          bookingId,
-        });
-        setMessages([...data].reverse());
-        setLastSuggestedFor(data[0]?.text ?? null);
-      } catch (error) {
-        console.error("Unable to load ride messages", error);
+  useEffect(()=>{
+    messagesEndRef.current?.scrollIntoView({behavior:"smooth"})
+  },[messages])
+
+    useEffect(() => {
+      if (!bookingId) return;
+      async function loadMessages() {
+        try {
+          const { data } = await axios.post<Message[]>("/api/chat/get-all", {
+            bookingId,
+          });
+          setMessages([...data].reverse());
+          setLastSuggestedFor(data[0]?.text ?? null);
+        } catch (error) {
+          console.error("Unable to load ride messages", error);
+        }
       }
-    }
-
-    getAllMessages();
-  }, [bookingId]);
+      loadMessages();
+    }, [bookingId]);
 
   const getAISuggestions = async (forceRefresh = false) => {
     if (aiLoading) return;
@@ -113,20 +120,52 @@ function RideChat({
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const messageText = text.trim();
-    if (!messageText) return;
+    if (!messageText || !bookingId || sending) return;
 
+    setSending(true);
     try {
       const { data } = await axios.post<Message>("/api/chat/send", {
         sender: currentRole,
         text: messageText,
         bookingId,
       });
-      setMessages((currentMessages) => [...currentMessages, data]);
+      setMessages((prev) =>
+        data._id && prev.some((m) => m._id === data._id) ? prev : [...prev, data],
+      );
       setText("");
+      const socket = getSocket();
+      socket.emit("chat-message", data);
     } catch (error) {
       console.error("Unable to send ride message", error);
+    } finally {
+      setSending(false);
     }
   };
+
+  useEffect(() => {
+    if (!bookingId) return;
+    const socket = getSocket();
+
+    const joinRide = () => {
+      socket.emit("join-ride", bookingId);
+    };
+
+    const handler = (data: Message) => {
+      if (!data || String(data.bookingId) !== String(bookingId)) return;
+      setMessages((prev) =>
+        data._id && prev.some((m) => m._id === data._id) ? prev : [...prev, data],
+      );
+    };
+
+    joinRide();
+    socket.on("connect", joinRide);
+    socket.on("chat-message", handler);
+
+    return () => {
+      socket.off("connect", joinRide);
+      socket.off("chat-message", handler);
+    };
+  }, [bookingId]);
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-100 bg-white">
@@ -192,6 +231,7 @@ function RideChat({
             );
           })
         )}
+        <div ref={messagesEndRef} />
       </div>
 
       <AnimatePresence>
@@ -297,7 +337,7 @@ function RideChat({
           <motion.button
             type="submit"
             whileTap={{ scale: 0.88 }}
-            disabled={!text.trim()}
+            disabled={!text.trim() || sending}
             aria-label="Send message"
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-all ${
               text.trim()

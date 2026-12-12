@@ -32,11 +32,13 @@ export default async function Home({searchParams}: HomeProps) {
   if(session?.user && params.partnerIntent === "1") {
     redirect("/partner/onboarding/vehicle")
   }
-  const user = await User.findOne({email:session?.user?.email})
+  const user = session?.user?.email
+    ? await User.findOne({ email: session.user.email }).select("_id")
+    : null
 
   return (
     <div className="w-full min-h-screen bg-white">
-      <GeoUpdater userId={user._id}/>
+      {user?._id && <GeoUpdater userId={user._id.toString()} />}
       {session?.user?.role === "admin"
         ? <AdminDashboard />
         : <><PublicHome /><Nav /></>}

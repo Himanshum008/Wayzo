@@ -17,6 +17,7 @@ export type PaymentStatus = "pending"
     | "failed";
 
 export interface IBooking {
+    _id?:mongoose.Types.ObjectId
     user:mongoose.Types.ObjectId
     driver:mongoose.Types.ObjectId
     vehicle:mongoose.Types.ObjectId

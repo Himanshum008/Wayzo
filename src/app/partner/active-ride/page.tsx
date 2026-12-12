@@ -4,8 +4,9 @@ import React, { useEffect, useState } from 'react'
 import {motion} from "motion/react"
 import axios from 'axios'
 import { BookingStatus, IBooking, PaymentStatus } from '@/models/booking.model'
-import { Zap } from 'lucide-react'
+import { ChevronUp, Zap } from 'lucide-react'
 import PanelContent from '@/components/PanelContent'
+import { getSocket } from '@/lib/socket'
 
 const LiveRideMap = dynamic(() => import('@/components/LiveRideMap'), {
     ssr: false,
@@ -87,6 +88,7 @@ function ActiveRidePage() {
     const [etaToDrop, setEtaToDrop] = useState(0)
     const [status, setStatus] = useState("")
     const [chatOpen, setChatOpen] = useState(false)
+    const [expanded, setExpanded] = useState(false)
 
     useEffect(()=>{
         async function fetchActiveRide() {
@@ -141,11 +143,16 @@ function ActiveRidePage() {
     }
 
     useEffect(()=>{
-        if(!navigator.geolocation) return;
+        const bookingId = bookings?._id
+        if(!bookingId || !navigator.geolocation) return;
+        const socket = getSocket()
         const watchId = navigator.geolocation.watchPosition((position)=>{
             const lat = position.coords.latitude
             const lon = position.coords.longitude
             setDriverPos([lat, lon])
+            socket.emit("driver-update-location", {
+                bookingId, latitude:lat, longitude:lon, status:status
+            })
         },(error)=>{
             console.log("gps error", error)
         },{
@@ -154,7 +161,28 @@ function ActiveRidePage() {
             maximumAge:2000
         })
         return ()=> {navigator.geolocation.clearWatch(watchId)}
-    },[])
+    },[bookings?._id, status])
+
+    useEffect(()=>{
+        const bookingId = bookings?._id
+        if(!bookingId) return;
+        const socket = getSocket()
+        const joinRide = () => {
+            socket.emit("join-ride", bookingId)
+        }
+        const handleDriverLocation = ({latitude, longitude}: {latitude?: number; longitude?: number})=> {
+            if (typeof latitude === "number" && typeof longitude === "number") {
+                setDriverPos([latitude, longitude])
+            }
+        }
+        joinRide()
+        socket.on("connect", joinRide)
+        socket.on("driver-location", handleDriverLocation)
+        return ()=>{
+            socket.off("connect", joinRide)
+            socket.off("driver-location", handleDriverLocation)
+        }
+    },[bookings?._id])
 
     if(loading) {
             return <div className='h-screen w-full bg-zinc-950 flex items-center justify-center'>
@@ -229,6 +257,51 @@ function ActiveRidePage() {
                     </div>
             </div>
         </motion.div>
+
+        <div className='lg:hidden fixed bottom-0 left-0 right-0 z-20 pointer-events-none'>
+            <motion.div
+            className={`bg-white rounded-t-3xl shadow-2xl pointer-events-auto overflow-hidden flex flex-col`}
+            animate={{height:expanded ? "82vh" : 142}}
+            transition={{type:"spring", stiffness:320, damping:38}}
+            >
+                <div className='shrink-0 cursor-pointer select-none' onClick={()=>setExpanded(p=>!p)}>
+                    <div className='pt-3 pb-1'>
+                        <div className='w-10 h-1 bg-zinc-200 rounded-full mx-auto'/>
+                    </div>
+                    <div className='px-5 py-3 flex items-center justify-between'>
+                        <div className='flex items-center gap-3'>
+                            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${cfg.dot}`}/>
+                            <div>
+                                <p className='text-sm font-bold text-zinc-900 leading-tight'>{cfg.label}</p>
+                                <p className='text-xs text-zinc-400 leading-tight'>{cfg.sublabel}</p>
+                            </div>
+                        </div>
+
+                        <div className='flex items-center gap-3'>
+                            {isActive && (
+                                <div className='text-right'>
+                                    <p className='text-2xl font-black text-zinc-900 leading-none'>{Math.round(displayEta)}</p>
+                                    <p className='text-[10px] text-zinc-400 tracking-wider'>min</p>
+                                </div> 
+                            )}
+                            <motion.div
+                            animate={{rotate:expanded ? 180 : 0}}
+                            transition={{duration:0.28}}
+                            className='w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center'
+                            >
+                                <ChevronUp size={16} className='text-zinc-600'/>
+                            </motion.div>
+                        </div>
+                    </div>
+
+                    <div className='h-px bg-zinc-100 mx-5'/>
+                </div>
+                <div className='flex-1 overflow-y-auto min-h-0'>
+                    <PanelContent {...panelProps}/>
+                </div>
+            </motion.div>
+        </div>
+
     </div>
   )
 }

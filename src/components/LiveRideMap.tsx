@@ -10,6 +10,7 @@ import * as L from 'leaflet'
     pickUpLocation:[number, number] | null,
     dropLocation:[number, number] | null,
     mapStatus: string,
+    pickupRouteStyle?: "solid" | "dashed",
     onStats: (data: {
       distanceToPickUp:number,
       etaToPickUp:number,
@@ -115,7 +116,7 @@ iconSize: [52, 52],
 iconAnchor: [26, 26],
 })
 
-function LiveRideMap({ driverLocation, pickUpLocation, dropLocation, mapStatus, onStats }: Props) {
+function LiveRideMap({ driverLocation, pickUpLocation, dropLocation, mapStatus, pickupRouteStyle = "dashed", onStats }: Props) {
   const [routeToPickUp, setRouteToPickUp] = useState<[number, number] []>([])
   const [routeToDrop, setRouteToDrop] = useState<[number, number] []>([])
 
@@ -230,7 +231,16 @@ function LiveRideMap({ driverLocation, pickUpLocation, dropLocation, mapStatus, 
                   />}
 
                   {showPickUpRoute && (
-                    <Polyline positions={routeToPickUp} pathOptions={{color:"#2563eb", weight:4, dashArray:"6, 8", lineCap:"round", lineJoin:"round"}} />
+                    <Polyline
+                      positions={routeToPickUp}
+                      pathOptions={{
+                        color: pickupRouteStyle === "solid" ? "#0a0a0a" : "#2563eb",
+                        weight: 4,
+                        ...(pickupRouteStyle === "dashed" ? { dashArray: "6, 8" } : {}),
+                        lineCap: "round",
+                        lineJoin: "round",
+                      }}
+                    />
                   )}
 
                   {showDropRoute && (

@@ -167,14 +167,14 @@ function PanelContent({
         <div className="mx-5 lg:mx-6">
           <div className="flex items-center gap-3 rounded-2xl border border-zinc-100 bg-zinc-50 p-4">
             <div className="w-11 h-11 rounded-xl bg-zinc-900 flex items-center justify-center shrink-0">
-              {getVehicleIcon(bookings.vehicle.type)}
+              {getVehicleIcon(bookings?.vehicle?.type)}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">Your Vehicle</p>
-              <p className="truncate text-sm font-bold leading-tight text-zinc-900">{bookings.vehicle.vehicleModel ?? "vehicle"}</p>
+              <p className="truncate text-sm font-bold leading-tight text-zinc-900">{bookings?.vehicle?.vehicleModel ?? "vehicle"}</p>
             </div>
             <div className="shrink-0 bg-zinc-900 px-3 py-1.5 rounded-lg">
-              <p className="text-white text-xs font-black tracking-widest font-mono">{bookings.vehicle.number ?? "number"}</p>
+              <p className="text-white text-xs font-black tracking-widest font-mono">{bookings?.vehicle?.number ?? "number"}</p>
             </div>
           </div>
         </div>
@@ -189,7 +189,7 @@ function PanelContent({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">Pick Up</p>
-              <p className="text-sm text-zinc-800 leading-snug">{bookings.pickUpAddress}</p>
+              <p className="text-sm text-zinc-800 leading-snug">{bookings?.pickUpAddress}</p>
             </div>
           </div>
 
@@ -200,7 +200,7 @@ function PanelContent({
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-0.5">Drop</p>
-              <p className="text-sm text-zinc-800 leading-snug">{bookings.dropAddress}</p>
+              <p className="text-sm text-zinc-800 leading-snug">{bookings?.dropAddress}</p>
             </div>
           </div>
         </div>
