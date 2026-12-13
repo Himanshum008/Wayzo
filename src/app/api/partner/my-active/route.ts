@@ -54,14 +54,14 @@ export async function GET() {
 
         let booking = await Booking.findOne({
             driver:user._id,
-            bookingStatus:{$in:["confirmed", "started", "completed"]}
-        }).populate("user driver").populate({path:"vehicle", model:Vehicle})
+            bookingStatus:{$in:["confirmed", "started"]}
+        }).sort({createdAt:-1}).populate("user driver").populate({path:"vehicle", model:Vehicle})
 
         if(!booking) {
             booking = await Booking.findOne({
                 driver:user._id,
                 bookingStatus:"completed"
-            }).sort({createdAt:-1})
+            }).sort({createdAt:-1}).populate("user driver").populate({path:"vehicle", model:Vehicle})
         }
 
         if (booking) {

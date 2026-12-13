@@ -8,6 +8,7 @@ import { ChevronUp, Zap } from 'lucide-react'
 import PanelContent from '@/components/PanelContent'
 import { useParams } from 'next/navigation'
 import { getSocket } from '@/lib/socket'
+import CompletedScreen from '@/components/CompletedScreen'
 
 const LiveRideMap = dynamic(() => import('@/components/LiveRideMap'), {
     ssr: false,
@@ -191,6 +192,12 @@ function UserRideContent() {
 
     if(loading) {
             return <RideLoadingScreen />
+        }
+
+        if(status==="completed" && bookings) {
+            return (
+                <CompletedScreen booking={bookings} role="user"/>
+            )
         }
 
         const cfg = STATUS_LABEL[bookings?.bookingStatus ?? "confirmed"]

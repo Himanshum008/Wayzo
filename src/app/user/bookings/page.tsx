@@ -255,7 +255,8 @@ function page() {
                                                 : 'bg-yellow-100 text-yellow-700'
                                             }`}>{b.paymentStatus}</span>
                                             </div>
-                                            {b.bookingStatus!=="completed" && (
+                                            {(b.bookingStatus =="completed" || b.bookingStatus =="started" 
+                                            || b.bookingStatus =="confirmed") && (
                                                 <div className='flex items-center gap-2'>
                                                     <button onClick={()=>router.push(`/user/ride/${b._id}`)}
                                                     className='flex items-center gap-1 text-sm font-medium text-blue-600 

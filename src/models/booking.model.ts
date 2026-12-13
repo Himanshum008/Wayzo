@@ -1,10 +1,9 @@
 import mongoose from "mongoose";
 
- export type BookingStatus = "idle"
+export type BookingStatus = "idle"
     | "requested"
     | "awaiting_payment"
     | "confirmed"
-    | "started"
     | "started"
     | "completed"
     | "cancelled"
@@ -47,9 +46,9 @@ export interface IBooking {
     partnerAmount:number
 
     pickUpOtp:string
-    pickUpOtpExpires:Date
+    pickUpOtpExpires?:Date
     dropOtp:string
-    dropOtpExpires:Date
+    dropOtpExpires?:Date
 
     createdAt?:Date
     updatedAt?:Date
@@ -109,7 +108,7 @@ const bookingSchema = new mongoose.Schema<IBooking>({
     bookingStatus: {
         type:String,
         enum: [
-            "idle", "requested", "awaiting_payment", "confirmed", "started", "started", "completed", "cancelled", "rejected", "expired"],
+            "idle", "requested", "awaiting_payment", "confirmed", "started", "completed", "cancelled", "rejected", "expired"],
             default:"idle"
     },
     paymentStatus: {

@@ -1,55 +1,53 @@
 import connectDb from "@/lib/db";
-import { sendMail } from "@/lib/sendMail";
 import Booking from "@/models/booking.model";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req:NextRequest) {
+export async function POST(req: NextRequest) {
     try {
-        await connectDb()
-         const {bookingId, otp} = await req.json()
-         const booking = await Booking.findById(bookingId).populate("user")
-         if(!booking) {
+        await connectDb();
+        const { bookingId, otp } = await req.json();
+        const booking = await Booking.findById(bookingId).populate("user")
+        if(!booking) {
             return NextResponse.json(
-                {message: "booking not found!"},
+                {message:"Booking not found"},
                 {status:400}
             )
-         }
+        }
 
-         if(!booking.dropOtp) {
+        if(!booking.dropOtp) {
             return NextResponse.json(
-                {message: "drop otp not generated!"},
+                {message:"Drop OTP is not generated"},
                 {status:400}
             )
-         }
+        }
 
-         if(booking.dropOtp!== otp) {
+        if(booking.dropOtp !== otp) {
             return NextResponse.json(
-                {message: "Incorrect drop otp"},
+                {message:"Invalid drop OTP"},
                 {status:400}
             )
-         }
-
-         if(booking.dropOtpExpires< new Date()) {
+        }
+        
+        if(!booking.dropOtpExpires || booking.dropOtpExpires < new Date()) {
             return NextResponse.json(
-                {message: "drop otp is expired"},
+                {message:"Drop OTP has expired"},
                 {status:400}
             )
-         }
+        }
 
-         booking.bookingStatus="completed"
-         booking.dropOtp = ""
-         booking.dropOtpExpires = undefined
-         await booking.save()
-
+        booking.bookingStatus = "completed"
+        booking.dropOtp=""
+        booking.dropOtpExpires=undefined
+        await booking.save()
+        
         return NextResponse.json(
-                {message: "drop otp verified"},
-                {status:200}
-            )
-
+            {message:"Drop OTP verified successfully"},
+            {status:200}
+        )
     } catch (error) {
         return NextResponse.json(
-                {message: "drop otp verify error", error},
-                {status:500}
-            )
+            {message:"Failed to verify drop OTP"},
+            {status:500}
+        );
     }
 }

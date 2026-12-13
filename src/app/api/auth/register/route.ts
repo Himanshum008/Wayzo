@@ -29,7 +29,7 @@ export async function POST(req:NextRequest) {
         const hashedPassword = await bcrypt.hash(password,10);
         if(user && !user.isEmailVerified) {
             user.name = name,
-            user.password = password,
+            user.password = hashedPassword,
             user.email = email,
             user.otp = otp,
             user.otpExpiresAt = otpExpiresAt

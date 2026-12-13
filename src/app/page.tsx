@@ -16,7 +16,7 @@ type HomeProps = {
 }
 
 export default async function Home({searchParams}: HomeProps) {
-  // await connection();
+  await connection();
   await connectDb()
   const session = await auth()
   const params = await searchParams
