@@ -244,7 +244,7 @@ function Nav() {
                   if (i == "Home") {
                     href = "/";
                   } else {
-                    href = `/${i.toLowerCase()}`;
+                    href = `/user/${i.toLowerCase()}`;
                   }
                   return (
                     <Link

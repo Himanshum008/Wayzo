@@ -120,19 +120,18 @@ function CheckoutPageContent() {
 
                         if(data.success) {
                             setStatus("confirmed")
-                            window.location.href = `/ride/${booking._id}`
+                            window.location.href = `/user/ride/${booking._id}`
                         }
                     }
                 })
 
                 paymentObject.open()
             }else {
-                setLoading(true)
                 const {data} = await axios.get(`/api/booking/${booking._id}/confirm`)
+                setLoading(false)
                 if(data.success) {
                     setStatus("confirmed")
-                    setLoading(false)
-                    window.location.href = `/ride/${booking._id}`
+                    window.location.href = `/user/ride/${booking._id}`
                 }
             }
         } catch (error) {
@@ -527,7 +526,7 @@ function CheckoutPageContent() {
                                     transition={{delay:0.5}}
                                     whileTap={{scale:0.97}}
                                     whileHover={{scale:1.03}}
-                                    onClick={()=>{window.location.href = `/ride/${booking._id}`}}
+                                    onClick={()=>{window.location.href = `/user/ride/${booking._id}`}}
                                     className='flex items-center gap-2.5 bg-zinc-900 hover:bg-black text-white font-black text-sm
                                     px-8 py-4 rounded-2xl transition-colors shadow-md'
                                     >Track Your Ride <ArrowRight size={16}/>

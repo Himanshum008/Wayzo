@@ -7,6 +7,7 @@ import Kpi from './Kpi';
 import TabButton from './TabButton';
 import { AnimatePresence, motion } from 'motion/react';
 import ContentList from './ContentList';
+import AdminEarning from './AdminEarning';
 
 type stats = {
     totalApprovedPartner:number,
@@ -105,6 +106,8 @@ function AdminDashboard() {
                 </motion.div>
             </AnimatePresence>
 
+            <AdminEarning/>
+            
         </main>
     </div>
   )

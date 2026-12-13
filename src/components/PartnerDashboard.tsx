@@ -14,6 +14,7 @@ import PricingModel from './PricingModel'
 import { IVehicle } from '@/models/vehicle.model'
 import GeoUpdater from './GeoUpdater'
 import { getSocket } from '@/lib/socket'
+import PartnerEarning from './PartnerEarning'
 
 
 type Step = {
@@ -328,6 +329,8 @@ function PartnerDashboard({partnerId}:{partnerId:string}) {
             }
 
         </div>
+
+        <PartnerEarning/>
 
         <PricingModel
         open={showPricing}
